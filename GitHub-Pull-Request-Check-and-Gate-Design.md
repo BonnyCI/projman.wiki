@@ -5,7 +5,11 @@ A check pipeline runs tests on a newly opened or modified pull request. GitHub w
 
 A check pipeline is [http://docs.openstack.org/infra/zuul/zuul.html#pipelines](independent), and tests the change as presented, as if it were merged immediately. The check pipeline will set a commit [status](https://developer.github.com/v3/repos/statuses/) on the commit that is the tip of the PR to `pending`. Zuul names this status the same name as the pipeline that generates it (e.g. check_github).
 
-When the jobs pass or fail, Zuul will set the status to either `success` or `failure`, and will provide a link to the logs URL from the job(s) executions. On failure, Zuul will also comment on the pull request indicating the failure.
+When the jobs pass or fail, Zuul will set the status to either `success` or `failure`, and will provide a link to the logs URL from the job(s) executions.
+
+On success, Zuul will also add a [pull request review](https://developer.github.com/v3/pulls/reviews/) with an event of `approve`. This provides our system with the ability to query whether we've passed the check pipeline, and to trigger the gate pipeline. Additionally, when the check pipeline starts, it will dismiss any review it has added to the pull request.
+
+On failure, Zuul will also comment on the pull request indicating the failure, and add a pull request review with an event of `request_changes`. This clearly indicates to the pull request viewers that the check job(s) have failed.
 
 ## Check triggers
 Triggers are via web hooks sent from github. The following hooks are used as triggers:
@@ -27,12 +31,10 @@ If the jobs attached to the pipeline fail, the status will be set to `failure`.
 
 ## Gate triggers
 Triggers are via web hooks sent from github. The following hooks are used as triggers:
-* `pull_request_review` with an event of `APPROVE`
+* `pull_request_review` with an event of `approve`
 * `pr-comment` with a comment value of `gaterecheck`
-* `status` with a status name that matches us, and a context that matches the check pipeline
 
 ## Gate requirements
 Requirements are based on the state of the pull request, which will need to be examined to determine.
-* [reviews](https://developer.github.com/v3/pulls/reviews/#list-reviews-on-a-pull-request) with state of `APPROVED` from at least one user with write access
+* [reviews](https://developer.github.com/v3/pulls/reviews/#list-reviews-on-a-pull-request) with state of `approve` from our user and at at least one other user with write access. 
 * [reviews](https://developer.github.com/v3/pulls/reviews/#list-reviews-on-a-pull-request) absence of any reviews with state `REQUEST_CHANGES` from users with write access
-* [status](https://developer.github.com/v3/repos/statuses) with state of `success` from the appropriate check pipeline
