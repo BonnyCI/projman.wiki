@@ -32,7 +32,7 @@ If the jobs attached to the pipeline fail, the status will be set to `failure`.
 ## Gate triggers
 Triggers are via web hooks sent from github. The following hooks are used as triggers:
 * **`pull_request_review` with an event of `approve`**
-* `pr-comment` with a comment value of `gaterecheck`
+* `pr-comment` with a comment value of `gate-recheck`
 
 ## Gate requirements
 Requirements are based on the state of the pull request, which will need to be examined to determine.
